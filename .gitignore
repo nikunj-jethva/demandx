@@ -1,0 +1,16 @@
+# Secrets: never upload these
+application-local.properties
+.env
+.env.*
+!.env.example
+
+# Build and install folders
+node_modules/
+dist/
+target/
+
+# Editor and system files
+.idea/
+.vscode/
+*.iml
+Thumbs.db
