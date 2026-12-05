@@ -34,11 +34,15 @@ import {
   createReservationOrder,
   verifyReservation,
 } from '../services/reservationService'
+import { fetchMyPriceVote, castPriceVote, removePriceVote } from '../services/priceService'
 import { useAuth } from '../context/AuthContext'
 import { demandScoreParts, WEIGHTS } from '../utils/demandScore'
+import CityPrompt from '../components/CityPrompt'
 
 const formatDate = (iso) =>
   new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+
+const samePrice = (a, b) => a != null && b != null && Math.abs(a - b) < 0.005
 
 export default function ProductDetails() {
   const { id } = useParams()
@@ -67,6 +71,11 @@ export default function ProductDetails() {
   const [reserved, setReserved] = useState(false)
   const [reserving, setReserving] = useState(false)
   const [reserveError, setReserveError] = useState('')
+
+  // Price test: the price this person voted for (null if none)
+  const [priceVote, setPriceVote] = useState(null)
+  const [pricing, setPricing] = useState(null)
+  const [priceError, setPriceError] = useState('')
 
   // Load the product and the counts
   useEffect(() => {
@@ -121,6 +130,17 @@ export default function ProductDetails() {
       .catch(() => setReserved(false))
   }, [id, user])
 
+  // Which price did this user vote for?
+  useEffect(() => {
+    if (!user) {
+      setPriceVote(null)
+      return
+    }
+    fetchMyPriceVote(id)
+      .then(setPriceVote)
+      .catch(() => setPriceVote(null))
+  }, [id, user])
+
   const toggle = async (type) => {
     if (!user) {
       navigate('/login')
@@ -140,6 +160,31 @@ export default function ProductDetails() {
       else setActionError(res?.data?.message || 'Could not save. Please try again.')
     } finally {
       setBusy(null)
+    }
+  }
+
+  // Vote for a price. Tapping your chosen price again removes the vote.
+  const choosePrice = async (option) => {
+    if (!user) {
+      navigate('/login')
+      return
+    }
+    setPriceError('')
+    setPricing(option)
+    try {
+      if (samePrice(priceVote, option)) {
+        await removePriceVote(id)
+        setPriceVote(null)
+      } else {
+        await castPriceVote(id, option)
+        setPriceVote(option)
+      }
+    } catch (err) {
+      const res = err.response
+      if (res?.status === 401) setPriceError('Your session expired. Please log in again.')
+      else setPriceError(res?.data?.message || 'Could not save your vote. Please try again.')
+    } finally {
+      setPricing(null)
     }
   }
 
@@ -285,6 +330,9 @@ export default function ProductDetails() {
   const isOwner = user && user.id === product.ownerId
   const isInterested = mine.includes('INTEREST')
   const isWouldBuy = mine.includes('WOULD_BUY')
+  const priceOptions = product.priceOptions ?? []
+  const founderName = product.brandName || product.ownerName
+  const hasFounderProfile = Boolean(product.brandName || product.brandAbout || product.brandCity)
 
   const pct = Math.min(100, Math.round((paidCount / product.reservationTarget) * 100))
 
@@ -347,8 +395,8 @@ export default function ProductDetails() {
             </h1>
 
             <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px] text-gray-600">
-              <span className="inline-flex items-center gap-1.5">
-                <Users size={16} /> By {product.ownerName}
+              <span className={`inline-flex items-center gap-1.5 ${wrap}`}>
+                <Users size={16} className="shrink-0" /> By {founderName}
               </span>
               <span className={`inline-flex items-center gap-1.5 ${wrap}`}>
                 <MapPin size={16} className="shrink-0" /> {product.locations}
@@ -378,6 +426,26 @@ export default function ProductDetails() {
 
             <h2 className="mt-10 text-xl font-bold text-navy">The problem it solves</h2>
             <p className={`mt-3 text-[16px] leading-relaxed text-gray-600 ${wrap}`}>{product.problem}</p>
+
+            {/* About the founder: only when they filled in a business profile */}
+            {hasFounderProfile && (
+              <>
+                <h2 className="mt-10 text-xl font-bold text-navy">About the founder</h2>
+                <div className="mt-3 rounded-xl border border-gray-200 bg-slate-50 p-5">
+                  <p className={`font-semibold text-navy ${wrap}`}>{founderName}</p>
+                  {product.brandCity && (
+                    <p className={`mt-1 inline-flex items-center gap-1.5 text-[13px] text-gray-500 ${wrap}`}>
+                      <MapPin size={14} className="shrink-0" /> Based in {product.brandCity}
+                    </p>
+                  )}
+                  {product.brandAbout && (
+                    <p className={`mt-3 whitespace-pre-line text-[15px] leading-relaxed text-gray-600 ${wrap}`}>
+                      {product.brandAbout}
+                    </p>
+                  )}
+                </div>
+              </>
+            )}
 
             {/* Feedback */}
             {product.allowFeedback && (
@@ -468,7 +536,7 @@ export default function ProductDetails() {
                             <CornerDownRight size={16} className="mt-0.5 shrink-0 text-violet-600" />
                             <div className="min-w-0">
                               <p className="text-[13px] font-bold text-violet-800">
-                                Reply from {product.ownerName}
+                                Reply from {founderName}
                                 {c.repliedAt && (
                                   <span className="ml-2 font-normal text-violet-600">
                                     {formatDate(c.repliedAt)}
@@ -580,6 +648,53 @@ export default function ProductDetails() {
                 </p>
               </div>
 
+              {/* Price test: shown only when the founder added price options */}
+              {priceOptions.length >= 2 && !isOwner && (
+                <div className="mt-6 border-t border-gray-200 pt-6">
+                  <p className="text-sm font-semibold text-navy">Which price would you pay?</p>
+                  <p className="mt-1 text-xs text-gray-500">
+                    The founder is testing prices. Tap one to vote, tap it again to remove your vote.
+                    Only the founder sees the results.
+                  </p>
+                  <div className="mt-3 flex gap-2">
+                    {priceOptions.map((option) => {
+                      const chosen = samePrice(priceVote, option)
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          onClick={() => choosePrice(option)}
+                          disabled={pricing !== null}
+                          aria-pressed={chosen}
+                          className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2.5 text-[15px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                            chosen
+                              ? 'border-brand bg-violet-50 text-violet-700'
+                              : 'border-gray-300 bg-white text-navy hover:border-brand hover:text-brand'
+                          }`}
+                        >
+                          {pricing !== null && samePrice(pricing, option) ? (
+                            <Loader2 size={15} className="animate-spin" />
+                          ) : (
+                            chosen && <Check size={15} />
+                          )}
+                          ₹{option}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  {priceError && (
+                    <p className="mt-2 text-[13px] font-medium text-red-600">{priceError}</p>
+                  )}
+                </div>
+              )}
+
+              {/* The customer's own city, so the founder can see where demand is */}
+              {user && !isOwner && (
+                <div className="mt-6 border-t border-gray-200 pt-6">
+                  <CityPrompt />
+                </div>
+              )}
+
               {/* Buttons */}
               <div className="mt-6 space-y-3">
                 <button
@@ -647,8 +762,8 @@ export default function ProductDetails() {
 
                 {isOwner && (
                   <p className="rounded-lg bg-violet-50 p-3 text-center text-[13px] text-violet-800">
-                    This is your own product, so you can't react to it or reserve it. Reply to
-                    comments from Dashboard &gt; Customer Feedback.
+                    This is your own product, so you can't react to it, vote on its price or reserve
+                    it. Reply to comments from Dashboard &gt; Customer Feedback.
                   </p>
                 )}
 
@@ -687,4 +802,4 @@ export default function ProductDetails() {
       </div>
     </div>
   )
-}
+}   

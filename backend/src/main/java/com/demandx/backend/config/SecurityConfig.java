@@ -54,6 +54,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll()
                         // Role-based areas. A wrong role gets 403 (not allowed).
                         .requestMatchers("/api/entrepreneur/**").hasRole("ENTREPRENEUR")
+                        .requestMatchers("/api/customer/**").hasRole("CUSTOMER")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         // Everything else needs a login (reactions, posting feedback, /api/me)
                         .anyRequest().authenticated())

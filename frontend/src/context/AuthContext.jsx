@@ -41,8 +41,18 @@ export function AuthProvider({ children }) {
     setUser(null)
   }
 
+  // Change the display name. The server sends back a fresh login response.
+  const updateName = async (fullName) => {
+    const { data } = await api.put('/account/profile', { fullName })
+    return save(data)
+  }
+
+  const changePassword = async (currentPassword, newPassword) => {
+    await api.put('/account/password', { currentPassword, newPassword })
+  }
+
   return (
-    <AuthContext.Provider value={{ user, register, login, logout }}>
+    <AuthContext.Provider value={{ user, register, login, logout, updateName, changePassword }}>
       {children}
     </AuthContext.Provider>
   )

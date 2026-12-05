@@ -30,6 +30,7 @@ const initial = {
   images: [],
   features: '',
   price: '',
+  priceOptions: ['', '', ''],
   launchDate: '',
   costPerUnit: '',
   moq: '',
@@ -52,6 +53,9 @@ const toForm = (p) => ({
   images: (p.imageUrls || []).map((url, i) => ({ name: `Image ${i + 1}`, url, file: null })),
   features: (p.features || []).join('\n'),
   price: String(p.price ?? ''),
+  priceOptions: [0, 1, 2].map((i) =>
+    p.priceOptions?.[i] != null ? String(p.priceOptions[i]) : ''
+  ),
   launchDate: p.launchDate || '',
   costPerUnit: String(p.costPerUnit ?? ''),
   moq: String(p.moq ?? ''),
@@ -98,6 +102,20 @@ function validate(step, f) {
     if (f.images.length === 0) e.images = 'Add at least one product image.'
     if (!f.features.split('\n').some((l) => l.trim())) e.features = 'Add at least one key feature.'
     if (!f.price || Number(f.price) <= 0) e.price = 'Enter a price greater than 0.'
+
+    // Price test is optional: leave all three empty, or give 2 or 3 different prices
+    const tested = f.priceOptions.map((v) => String(v).trim()).filter(Boolean)
+    if (tested.length > 0) {
+      const nums = tested.map(Number)
+      if (tested.length < 2) {
+        e.priceOptions = 'Add at least 2 prices to test, or leave all three empty.'
+      } else if (nums.some((n) => !(n > 0))) {
+        e.priceOptions = 'Each test price must be a number above 0.'
+      } else if (new Set(nums).size !== nums.length) {
+        e.priceOptions = 'Use a different price for each option.'
+      }
+    }
+
     if (!f.launchDate) e.launchDate = 'Choose an expected launch date.'
     if (!f.costPerUnit || Number(f.costPerUnit) <= 0)
       e.costPerUnit = 'Enter your cost per unit.'
@@ -168,7 +186,14 @@ export default function NewIdea() {
   }, [editing, id])
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
+  const setPriceOption = (index) => (e) =>
+    setForm({
+      ...form,
+      priceOptions: form.priceOptions.map((v, i) => (i === index ? e.target.value : v)),
+    })
+
   const isFood = form.category === 'Food and Beverage'
+  const testPrices = form.priceOptions.map((v) => String(v).trim()).filter(Boolean)
 
   const next = () => {
     const errs = validate(step, form)
@@ -231,6 +256,7 @@ export default function NewIdea() {
         .map((l) => l.trim())
         .filter(Boolean),
       price: Number(form.price),
+      priceOptions: testPrices.map(Number),
       launchDate: form.launchDate,
       costPerUnit: Number(form.costPerUnit),
       moq: Number(form.moq),
@@ -560,6 +586,31 @@ export default function NewIdea() {
               />
             </div>
 
+            {/* Optional price test */}
+            <div className="rounded-xl border border-violet-100 bg-violet-50/50 p-5">
+              <h3 className="text-[15px] font-bold text-navy">Test different prices (optional)</h3>
+              <p className="mt-1 text-[13px] text-gray-600">
+                Add 2 or 3 prices. Customers will vote on the one they would pay, and only you will
+                see the result. Leave all three empty to skip.
+              </p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                {form.priceOptions.map((value, i) => (
+                  <FormField
+                    key={i}
+                    id={`priceOption${i}`}
+                    label={`Price option ${i + 1} (₹)`}
+                    type="number"
+                    value={value}
+                    onChange={setPriceOption(i)}
+                    placeholder={['79', '99', '129'][i]}
+                  />
+                ))}
+              </div>
+              {errors.priceOptions && (
+                <p className="mt-3 text-[13px] font-medium text-red-600">{errors.priceOptions}</p>
+              )}
+            </div>
+
             <div className="grid gap-5 sm:grid-cols-2">
               <FormField
                 id="costPerUnit"
@@ -739,6 +790,14 @@ export default function NewIdea() {
                   .join(', ')}
               />
               <ReviewRow label="Selling price" value={`₹${form.price}`} />
+              <ReviewRow
+                label="Price test"
+                value={
+                  testPrices.length > 0
+                    ? testPrices.map((p) => `₹${p}`).join(', ')
+                    : 'Not testing prices'
+                }
+              />
               <ReviewRow
                 label="Cost per unit and MOQ"
                 value={`₹${form.costPerUnit} per unit, MOQ ${form.moq}`}

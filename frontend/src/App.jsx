@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom'
 import PublicLayout from './layouts/PublicLayout'
 import DashboardLayout from './layouts/DashboardLayout'
 import ProtectedRoute from './components/ProtectedRoute'
+import AccountSettings from './components/AccountSettings'
 import Home from './pages/Home'
 import Explore from './pages/Explore'
 import ProductDetails from './pages/ProductDetails'
@@ -11,6 +12,8 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import ForgotPassword from './pages/ForgotPassword'
 import PlaceholderPage from './pages/PlaceholderPage'
+import MyActivity from './pages/MyActivity'
+import AccountPage from './pages/AccountPage'
 import Overview from './pages/dashboard/Overview'
 import NewIdea from './pages/dashboard/NewIdea'
 import MyProducts from './pages/dashboard/MyProducts'
@@ -18,6 +21,9 @@ import AdminReview from './pages/admin/AdminReview'
 import CustomerFeedback from './pages/dashboard/CustomerFeedback'
 import Reservations from './pages/dashboard/Reservations'
 import Analytics from './pages/dashboard/Analytics'
+import PriceTesting from './pages/dashboard/PriceTesting'
+import LocationDemand from './pages/dashboard/LocationDemand'
+import BusinessProfile from './pages/dashboard/BusinessProfile'
 
 export default function App() {
   return (
@@ -32,6 +38,20 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="*" element={<PlaceholderPage title="Page not found" />} />
+      </Route>
+
+      {/* Any logged-in user can manage their own account */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<PublicLayout />}>
+          <Route path="/account" element={<AccountPage />} />
+        </Route>
+      </Route>
+
+      {/* Only logged-in customers can see their own activity */}
+      <Route element={<ProtectedRoute role="CUSTOMER" />}>
+        <Route element={<PublicLayout />}>
+          <Route path="/my-activity" element={<MyActivity />} />
+        </Route>
       </Route>
 
       {/* Only logged-in admins can review ideas */}
@@ -49,10 +69,12 @@ export default function App() {
           <Route path="edit/:id" element={<NewIdea />} />
           <Route path="products" element={<MyProducts />} />
           <Route path="analytics" element={<Analytics />} />
+          <Route path="pricing" element={<PriceTesting />} />
+          <Route path="locations" element={<LocationDemand />} />
           <Route path="feedback" element={<CustomerFeedback />} />
           <Route path="reservations" element={<Reservations />} />
-          <Route path="profile" element={<PlaceholderPage title="Business Profile" />} />
-          <Route path="settings" element={<PlaceholderPage title="Settings" />} />
+          <Route path="profile" element={<BusinessProfile />} />
+          <Route path="settings" element={<AccountSettings />} />
         </Route>
       </Route>
     </Routes>

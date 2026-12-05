@@ -38,7 +38,9 @@ export default function ProductCard({ product }) {
           <span className="shrink-0 text-lg font-extrabold text-brand">₹{product.price}</span>
         </div>
 
-        <p className="mt-2 text-[13px] text-gray-600">By {product.ownerName}</p>
+        <p className="mt-2 text-[13px] text-gray-600 [overflow-wrap:anywhere]">
+          By {product.brandName || product.ownerName}
+        </p>
 
         <div className="mt-3">
           <DemandScoreBadge score={product.demandScore ?? 0} early={product.earlySignal} />

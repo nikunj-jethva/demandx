@@ -23,7 +23,6 @@ public record ProductRequest(
         @Size(min = 30, message = "Use at least 30 characters.")
         String description,
 
-        // Optional for now. Real image uploads come later.
         List<String> imageUrls,
 
         @NotEmpty(message = "Add at least one key feature.")
@@ -31,6 +30,9 @@ public record ProductRequest(
 
         @Positive(message = "Enter a price greater than 0.")
         double price,
+
+        // Optional: 2 or 3 prices to test. Checked in ProductService.
+        List<Double> priceOptions,
 
         @NotBlank(message = "Choose an expected launch date.")
         String launchDate,

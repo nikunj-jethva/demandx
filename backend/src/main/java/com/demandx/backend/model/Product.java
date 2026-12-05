@@ -34,6 +34,10 @@ public class Product {
     private List<String> features;
 
     private double price;
+
+    // Optional: 2 or 3 prices the founder wants customers to vote on. Empty or missing means no price test.
+    private List<Double> priceOptions;
+
     private String launchDate;
     private double costPerUnit;
     private int moq;
@@ -70,4 +74,12 @@ public class Product {
     private int demandScore;
     @Transient
     private boolean earlySignal;
+
+    // The founder's public business profile (copied from their account when sent out)
+    @Transient
+    private String brandName;
+    @Transient
+    private String brandAbout;
+    @Transient
+    private String brandCity;
 }

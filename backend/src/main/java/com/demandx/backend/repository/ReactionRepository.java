@@ -15,5 +15,8 @@ public interface ReactionRepository extends MongoRepository<Reaction, String> {
 
     List<Reaction> findByProductIdIn(Collection<String> productIds);
 
+    // Everything one customer reacted to
+    List<Reaction> findByUserId(String userId);
+
     void deleteByProductId(String productId);
 }

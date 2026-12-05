@@ -18,6 +18,9 @@ public interface ReservationRepository extends MongoRepository<Reservation, Stri
 
     List<Reservation> findByUserIdOrderByCreatedAtDesc(String userId);
 
+    // A customer's own paid reservations, newest first
+    List<Reservation> findByUserIdAndStatusOrderByPaidAtDesc(String userId, Reservation.Status status);
+
     // All paid reservations for a group of products, newest first
     List<Reservation> findByProductIdInAndStatusOrderByPaidAtDesc(List<String> productIds, Reservation.Status status);
 

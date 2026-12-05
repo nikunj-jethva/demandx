@@ -28,5 +28,13 @@ public class User {
 
     private Role role;
 
+    // Optional. The city this person chose, used for location demand. Missing for older accounts.
+    private String city;
+
+    // Optional business profile (founders). These three are shown publicly on their ideas.
+    private String brandName;
+    private String about;
+    private String businessCity;
+
     private Instant createdAt;
 }

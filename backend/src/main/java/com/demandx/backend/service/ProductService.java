@@ -8,6 +8,7 @@ import com.demandx.backend.model.ReactionType;
 import com.demandx.backend.model.Reservation;
 import com.demandx.backend.model.User;
 import com.demandx.backend.repository.FeedbackRepository;
+import com.demandx.backend.repository.PriceVoteRepository;
 import com.demandx.backend.repository.ProductRepository;
 import com.demandx.backend.repository.ReactionRepository;
 import com.demandx.backend.repository.ReservationRepository;
@@ -20,6 +21,8 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,6 +34,7 @@ public class ProductService {
     private final ReservationRepository reservations;
     private final ReactionRepository reactions;
     private final FeedbackRepository feedbacks;
+    private final PriceVoteRepository priceVotes;
 
     public Product create(String ownerId, ProductRequest r) {
         User owner = users.findById(ownerId)
@@ -45,6 +49,7 @@ public class ProductService {
                 .imageUrls(r.imageUrls() == null ? List.of() : r.imageUrls())
                 .features(r.features().stream().map(String::trim).filter(f -> !f.isEmpty()).toList())
                 .price(r.price())
+                .priceOptions(cleanPrices(r.priceOptions()))
                 .launchDate(r.launchDate())
                 .costPerUnit(r.costPerUnit())
                 .moq(r.moq())
@@ -83,6 +88,7 @@ public class ProductService {
         }
         p.setFeatures(r.features().stream().map(String::trim).filter(f -> !f.isEmpty()).toList());
         p.setPrice(r.price());
+        p.setPriceOptions(cleanPrices(r.priceOptions()));
         p.setLaunchDate(r.launchDate());
         p.setCostPerUnit(r.costPerUnit());
         p.setMoq(r.moq());
@@ -116,6 +122,7 @@ public class ProductService {
         reactions.deleteByProductId(id);
         feedbacks.deleteByProductId(id);
         reservations.deleteByProductId(id);
+        priceVotes.deleteByProductId(id);
         products.delete(p);
     }
 
@@ -134,6 +141,30 @@ public class ProductService {
         return withStats(List.of(p)).get(0);
     }
 
+    // Price test options: none, or 2 to 3 different prices above zero.
+    private List<Double> cleanPrices(List<Double> raw) {
+        if (raw == null || raw.isEmpty()) {
+            return List.of();
+        }
+
+        List<Double> cleaned = raw.stream()
+                .filter(Objects::nonNull)
+                .map(v -> Math.round(v * 100) / 100.0)
+                .distinct()
+                .sorted()
+                .toList();
+
+        if (cleaned.size() < 2 || cleaned.size() > 3) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Add 2 or 3 different prices to test, or leave the price test empty.");
+        }
+        if (cleaned.stream().anyMatch(v -> v <= 0 || v > 1_000_000)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Each test price must be above 0 and below 10,00,000.");
+        }
+        return cleaned;
+    }
+
     // Finds a product that belongs to this founder. Someone else's product looks like "not found".
     private Product ownedBy(String ownerId, String id) {
         return products.findById(id)
@@ -141,7 +172,7 @@ public class ProductService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found."));
     }
 
-    // Adds the real counts and the Demand Score to each product.
+    // Adds the real counts, the Demand Score and the founder's public profile to each product.
     // Only PAID reservations count, never the unpaid ones.
     private List<Product> withStats(List<Product> list) {
         if (list.isEmpty()) {
@@ -154,6 +185,11 @@ public class ProductService {
         Map<String, Long> interestedBy = countBy(rs, ReactionType.INTEREST);
         Map<String, Long> wouldBuyBy = countBy(rs, ReactionType.WOULD_BUY);
 
+        // Only the three public profile fields are copied. Never the email.
+        Set<String> ownerIds = list.stream().map(Product::getOwnerId).collect(Collectors.toSet());
+        Map<String, User> owners = users.findAllById(ownerIds).stream()
+                .collect(Collectors.toMap(User::getId, u -> u));
+
         for (Product p : list) {
             long paid = reservations.countByProductIdAndStatus(p.getId(), Reservation.Status.PAID);
             long interested = interestedBy.getOrDefault(p.getId(), 0L);
@@ -164,6 +200,13 @@ public class ProductService {
             p.setWouldBuyCount(wouldBuy);
             p.setDemandScore(DemandScore.calculate(paid, wouldBuy, interested, p.getReservationTarget()));
             p.setEarlySignal(DemandScore.isEarlySignal(paid, wouldBuy, interested));
+
+            User owner = owners.get(p.getOwnerId());
+            if (owner != null) {
+                p.setBrandName(owner.getBrandName());
+                p.setBrandAbout(owner.getAbout());
+                p.setBrandCity(owner.getBusinessCity());
+            }
         }
         return list;
     }

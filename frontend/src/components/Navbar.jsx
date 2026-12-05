@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { Menu, X, TrendingUp, LogOut, LayoutDashboard, ShieldCheck } from 'lucide-react'
+import { Menu, X, TrendingUp, LogOut, LayoutDashboard, ShieldCheck, Activity } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 const links = [
@@ -27,6 +27,7 @@ export default function Navbar() {
 
   const isEntrepreneur = user?.role === 'ENTREPRENEUR'
   const isAdmin = user?.role === 'ADMIN'
+  const isCustomer = user?.role === 'CUSTOMER'
   const firstName = user?.fullName?.split(' ')[0]
   const initial = user?.fullName?.charAt(0).toUpperCase()
 
@@ -73,18 +74,28 @@ export default function Navbar() {
                   Dashboard
                 </Link>
               )}
+              {isCustomer && (
+                <Link to="/my-activity" className={outlineButton}>
+                  <Activity size={16} />
+                  My Activity
+                </Link>
+              )}
               {isAdmin && (
                 <Link to="/admin" className={outlineButton}>
                   <ShieldCheck size={16} />
                   Review ideas
                 </Link>
               )}
-              <div className="flex items-center gap-2.5 pl-1">
+              <Link
+                to="/account"
+                title="Account settings"
+                className="flex items-center gap-2.5 rounded-lg py-1 pl-1 pr-2 transition hover:bg-gray-100"
+              >
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-100 text-sm font-bold text-violet-700">
                   {initial}
                 </span>
                 <span className="text-[15px] font-semibold text-navy">{firstName}</span>
-              </div>
+              </Link>
               <button
                 onClick={handleLogout}
                 className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2.5 text-[15px] font-semibold text-gray-600 transition hover:bg-red-50 hover:text-red-600"
@@ -149,6 +160,15 @@ export default function Navbar() {
                   Dashboard
                 </Link>
               )}
+              {isCustomer && (
+                <Link
+                  to="/my-activity"
+                  onClick={() => setOpen(false)}
+                  className="block rounded-xl px-4 py-2.5 font-medium text-navy"
+                >
+                  My Activity
+                </Link>
+              )}
               {isAdmin && (
                 <Link
                   to="/admin"
@@ -158,6 +178,13 @@ export default function Navbar() {
                   Review ideas
                 </Link>
               )}
+              <Link
+                to="/account"
+                onClick={() => setOpen(false)}
+                className="block rounded-xl px-4 py-2.5 font-medium text-navy"
+              >
+                Account settings
+              </Link>
               <button
                 onClick={handleLogout}
                 className="block w-full rounded-xl px-4 py-2.5 text-left font-medium text-red-600"
