@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, ChevronRight, MessageCircle, Search, ThumbsDown, ThumbsUp, X } from 'lucide-react'
+import { ArrowLeft, ChevronRight, MessageCircle, ThumbsDown, ThumbsUp, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { questionsFor } from '../data/helpContent'
 
@@ -12,19 +12,9 @@ export default function HelpAssistant() {
 
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(null)
-  const [query, setQuery] = useState('')
   const [rating, setRating] = useState(null)
 
   const questions = useMemo(() => questionsFor(user?.role), [user?.role])
-
-  // Every word typed must appear in the question or its keywords
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
-  const shown = terms.length
-    ? questions.filter((item) => {
-        const text = `${item.question} ${item.keywords}`.toLowerCase()
-        return terms.every((t) => text.includes(t))
-      })
-    : questions
 
   const firstName = user?.fullName?.split(' ')[0]
 
@@ -64,42 +54,22 @@ export default function HelpAssistant() {
               <>
                 <div className="max-w-[90%] rounded-2xl rounded-tl-sm border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-navy">
                   {firstName ? `Hi ${firstName}! ` : 'Hi! '}
-                  Pick a question below, or type a word to search.
+                  Pick a question below.
                 </div>
 
-                <div className="relative">
-                  <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                  <input
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search, for example: reserve"
-                    className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-9 pr-3 text-sm text-navy outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
-                  />
-                </div>
-
-                {shown.length === 0 ? (
-                  <p className="rounded-xl border border-gray-200 bg-white px-3.5 py-3 text-sm text-gray-600">
-                    I could not find that. Please email{' '}
-                    <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-brand hover:underline">
-                      {SUPPORT_EMAIL}
-                    </a>
-                    .
-                  </p>
-                ) : (
-                  <ul className="space-y-2">
-                    {shown.map((item) => (
-                      <li key={item.id}>
-                        <button
-                          onClick={() => openQuestion(item)}
-                          className="flex w-full items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-left text-sm font-medium text-navy transition hover:border-brand hover:bg-violet-50"
-                        >
-                          {item.question}
-                          <ChevronRight size={16} className="shrink-0 text-gray-400" />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <ul className="space-y-2">
+                  {questions.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        onClick={() => openQuestion(item)}
+                        className="flex w-full items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-left text-sm font-medium text-navy transition hover:border-brand hover:bg-violet-50"
+                      >
+                        {item.question}
+                        <ChevronRight size={16} className="shrink-0 text-gray-400" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </>
             ) : (
               <>
@@ -163,14 +133,6 @@ export default function HelpAssistant() {
                 </button>
               </>
             )}
-          </div>
-
-          {/* Bottom line */}
-          <div className="border-t border-gray-200 bg-white px-4 py-3 text-xs text-gray-500">
-            Still stuck? Email{' '}
-            <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-brand hover:underline">
-              {SUPPORT_EMAIL}
-            </a>
           </div>
         </div>
       )}
