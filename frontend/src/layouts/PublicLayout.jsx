@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import HelpAssistant from '../components/HelpAssistant'
 
 export default function PublicLayout() {
   const { pathname } = useLocation()
@@ -18,6 +19,7 @@ export default function PublicLayout() {
         <Outlet />
       </main>
       <Footer />
+      <HelpAssistant />
     </div>
   )
 }

@@ -19,6 +19,7 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import HelpAssistant from '../components/HelpAssistant'
 
 const items = [
   { label: 'Overview', to: '/dashboard', icon: LayoutDashboard, end: true },
@@ -178,6 +179,8 @@ export default function DashboardLayout() {
           <Outlet />
         </main>
       </div>
+
+      <HelpAssistant />
     </div>
   )
 }
