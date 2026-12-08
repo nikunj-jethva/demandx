@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 # DemandX
 
@@ -6,6 +6,11 @@
 
 A product validation platform for physical products. Founders post an idea, real customers react to it, and demand is measured before any money goes into manufacturing.
 
+**[Live demo](https://demandx-eta.vercel.app)** | [Screenshots](#screenshots) | [How it works](#how-it-works) | [Architecture](#architecture)
+
+<sub>Hosted on free plans, so the first load can take about a minute while the server wakes up.</sub>
+
+[![Live demo](https://img.shields.io/badge/Live%20demo-Vercel-000000?logo=vercel&logoColor=white)](https://demandx-eta.vercel.app)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4-6DB33F?logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-Vite-61DAFB?logo=react&logoColor=black)
@@ -20,6 +25,8 @@ A product validation platform for physical products. Founders post an idea, real
 
 - [The problem](#the-problem)
 - [The solution: three levels of proof](#the-solution-three-levels-of-proof)
+- [Screenshots](#screenshots)
+- [Try it](#try-it)
 - [Features](#features)
 - [How it works](#how-it-works)
 - [Demand Score](#demand-score)
@@ -35,6 +42,7 @@ A product validation platform for physical products. Founders post an idea, real
 - [Deployment](#deployment)
 - [Known limitations](#known-limitations)
 - [Roadmap](#roadmap)
+- [License](#license)
 - [Author](#author)
 
 ## The problem
@@ -52,6 +60,33 @@ DemandX keeps three kinds of signal apart, and **only the last one counts as con
 | 3. Paid reservation | A real payment, verified on the server | **Yes** |
 
 Categories: Food and Beverage, Fashion and Clothing, Beauty and Cosmetics. The platform is built for India, so food ideas ask for shelf life and FSSAI license status.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/01-home.png" alt="Home page"><br><sub><b>Home:</b> the idea and the three levels of proof</sub></td>
+    <td width="50%"><img src="docs/screenshots/02-explore.png" alt="Explore page"><br><sub><b>Explore:</b> live ideas with search, filters and Demand Score</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/03-product.png" alt="Product page"><br><sub><b>Product page:</b> Demand Score, price vote, reactions and reserve</sub></td>
+    <td width="50%"><img src="docs/screenshots/04-founder-overview.png" alt="Founder dashboard"><br><sub><b>Founder dashboard:</b> real totals and charts</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/05-analytics.png" alt="Demand analytics"><br><sub><b>Demand analytics:</b> signals for every live idea</sub></td>
+    <td width="50%"><img src="docs/screenshots/06-admin.png" alt="Admin review"><br><sub><b>Admin review:</b> approve, or reject with a reason</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/07-assistant.png" alt="Help assistant"><br><sub><b>Help assistant:</b> quick answers for every role</sub></td>
+    <td width="50%"></td>
+  </tr>
+</table>
+
+## Try it
+
+1. Open the [live demo](https://demandx-eta.vercel.app) and register as a **Customer** or an **Entrepreneur**. Use any email you like.
+2. As a customer, open an idea, react to it, vote on a price and reserve it. In the Razorpay window (test mode), choose **Netbanking** and click **Success**. No real money moves.
+3. As an entrepreneur, submit an idea. It stays **Pending** until an admin approves it, because admin accounts are not public.
 
 ## Features
 
@@ -72,6 +107,9 @@ Categories: Food and Beverage, Fashion and Clothing, Beauty and Cosmetics. The p
 
 ### Admins
 - Review screen to approve ideas, or reject them with a reason that the founder can see
+
+### Everyone
+- **Help assistant**: a chat button with ready answers (FAQ) that change with the user's role
 
 ## How it works
 
@@ -207,28 +245,31 @@ MongoDB collections:
 
 ```text
 DemandX/
-├── backend/
-│   ├── Dockerfile
-│   └── src/
-│       ├── main/java/com/demandx/backend/
-│       │   ├── config/        Security and CORS rules
-│       │   ├── controller/    REST endpoints
-│       │   ├── dto/           Request and response shapes
-│       │   ├── exception/     Error handling
-│       │   ├── model/         MongoDB documents
-│       │   ├── repository/    Database access
-│       │   ├── security/      JWT service and filter
-│       │   └── service/       Business logic, Demand Score, Razorpay
-│       └── test/              Unit tests
-└── frontend/
-    ├── vercel.json
-    └── src/
-        ├── components/        Reusable UI
-        ├── context/           Login state
-        ├── layouts/           Public and dashboard layouts
-        ├── pages/             Public pages, dashboard, admin
-        ├── services/          API calls
-        └── utils/             Demand Score formula
++-- backend/
+|   +-- Dockerfile
+|   +-- src/
+|       +-- main/java/com/demandx/backend/
+|       |   +-- config/        Security and CORS rules
+|       |   +-- controller/    REST endpoints
+|       |   +-- dto/           Request and response shapes
+|       |   +-- exception/     Error handling
+|       |   +-- model/         MongoDB documents
+|       |   +-- repository/    Database access
+|       |   +-- security/      JWT service and filter
+|       |   +-- service/       Business logic, Demand Score, Razorpay
+|       +-- test/              Unit tests
++-- frontend/
+|   +-- vercel.json
+|   +-- src/
+|       +-- components/        Reusable UI, help assistant
+|       +-- context/           Login state
+|       +-- data/              Help assistant questions and answers
+|       +-- layouts/           Public and dashboard layouts
+|       +-- pages/             Public pages, dashboard, admin
+|       +-- services/          API calls
+|       +-- utils/             Demand Score formula
++-- docs/
+    +-- screenshots/           Images used in this README
 ```
 
 ## Getting started
@@ -344,6 +385,10 @@ After the frontend is live, set `APP_FRONTEND_URL` on Render to its address so t
 - Page-view tracking and unique visitors
 - Saved ideas for customers
 - Manufacturer connections
+
+## License
+
+MIT. See [LICENSE](LICENSE).
 
 ## Author
 
