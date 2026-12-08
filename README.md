@@ -65,20 +65,16 @@ Categories: Food and Beverage, Fashion and Clothing, Beauty and Cosmetics. The p
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/01-home.png" alt="Home page"><br><sub><b>Home:</b> the idea and the three levels of proof</sub></td>
     <td width="50%"><img src="docs/screenshots/02-explore.png" alt="Explore page"><br><sub><b>Explore:</b> live ideas with search, filters and Demand Score</sub></td>
-  </tr>
-  <tr>
     <td width="50%"><img src="docs/screenshots/03-product.png" alt="Product page"><br><sub><b>Product page:</b> Demand Score, price vote, reactions and reserve</sub></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="docs/screenshots/04-founder-overview.png" alt="Founder dashboard"><br><sub><b>Founder dashboard:</b> real totals and charts</sub></td>
-  </tr>
-  <tr>
     <td width="50%"><img src="docs/screenshots/05-analytics.png" alt="Demand analytics"><br><sub><b>Demand analytics:</b> signals for every live idea</sub></td>
-    <td width="50%"><img src="docs/screenshots/06-admin.png" alt="Admin review"><br><sub><b>Admin review:</b> approve, or reject with a reason</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/screenshots/06-admin.png" alt="Admin review"><br><sub><b>Admin review:</b> approve, or reject with a reason</sub></td>
     <td width="50%"><img src="docs/screenshots/07-assistant.png" alt="Help assistant"><br><sub><b>Help assistant:</b> quick answers for every role</sub></td>
-    <td width="50%"></td>
   </tr>
 </table>
 
